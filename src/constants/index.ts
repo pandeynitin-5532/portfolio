@@ -51,8 +51,8 @@ export const portfolioLayout = {
   contactAction: 'Say hello',
   scrollAction: 'Scroll to explore',
   scrollLabel: 'Scroll to the about section',
-  footerAction: 'Back to the stars',
-  footer: 'Designed for long nights and bright ideas.',
+  footerAction: 'Back to top',
+  footer: 'Thanks for stopping by.',
   socialLinksLabel: 'Social links',
   socialLinks: [
     { label: 'GitHub', href: 'https://github.com/pandeynitin-5532' },

@@ -466,19 +466,6 @@
   content: '';
 }
 
-.wireframe-part-label {
-  display: inline-block;
-  padding: 2px 4px;
-  border-bottom: 1px solid var(--lab-cobalt);
-  color: var(--lab-cobalt);
-  background: var(--lab-paper);
-  font-family: 'DM Mono', 'Courier New', monospace;
-  font-size: 0.56rem;
-  line-height: 1.4;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
 .wireframe-controls {
   display: flex;
   flex-wrap: wrap;

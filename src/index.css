@@ -1,13 +1,13 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Serif+Display&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600;700;800;900&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  font-family: 'DM Mono', 'Courier New', monospace;
-  color: #e8eff8;
-  background: #070d18;
+  font-family: 'Geist', Arial, sans-serif;
+  color: #11100e;
+  background: #f3eee5;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -15,17 +15,17 @@
   font-optical-sizing: auto;
   font-weight: 400;
 
-  --night: #070d18;
-  --ice: #e8eff8;
-  --muted: #9aa8bb;
-  --cyan: #92e8ef;
-  --violet: #c5a5ff;
-  --line: rgba(209, 227, 247, 0.13);
-  --display: 'DM Serif Display', Georgia, serif;
-  --lab-paper: #f5f3ea;
-  --lab-ink: #17191d;
-  --lab-cobalt: #2447b7;
-  --lab-grid: rgba(36, 71, 183, 0.11);
+  --paper: #f3eee5;
+  --paper-light: #faf7f0;
+  --ink: #11100e;
+  --ink-soft: #1a1917;
+  --accent: #ff4d2e;
+  --muted: #716e68;
+  --line: rgba(17, 16, 14, 0.14);
+  --line-dark: rgba(243, 238, 229, 0.15);
+  --display: 'Geist', Arial, sans-serif;
+  --serif: 'Fraunces', Georgia, serif;
+  --mono: 'Geist Mono', 'Courier New', monospace;
 }
 
 * {
@@ -36,21 +36,23 @@ html {
   min-width: 320px;
   scroll-behavior: auto;
   scroll-padding-top: 6rem;
+  background: var(--paper);
 }
 
 body {
   min-width: 320px;
-  margin: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(ellipse at 50% 0%, rgba(32, 58, 89, 0.25), transparent 46rem),
-    var(--night);
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
 }
 
 body,
 button,
-a {
-  font-family: 'DM Mono', 'Courier New', monospace;
+a,
+input,
+textarea {
+  font-family: var(--display);
 }
 
 button,
@@ -68,12 +70,12 @@ button {
 }
 
 ::selection {
-  color: #06121a;
-  background: var(--cyan);
+  color: var(--paper);
+  background: var(--accent);
 }
 
 :focus-visible {
-  outline: 2px solid var(--cyan);
+  outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
 

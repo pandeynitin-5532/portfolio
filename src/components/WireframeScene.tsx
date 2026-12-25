@@ -1,4 +1,3 @@
-import { Html } from '@react-three/drei'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import type { Group } from 'three'
@@ -12,34 +11,13 @@ interface WireframeSceneProps {
   snowSpeed: number
   snowWind: number
   reducedMotion: boolean
-  labels: {
-    frame: string
-    core: string
-    panelA: string
-    panelB: string
-  }
-}
-
-function PartLabel({
-  children,
-  position,
-}: {
-  children: string
-  position: [number, number, number]
-}) {
-  return (
-    <Html center distanceFactor={10} position={position} transform={false}>
-      <span className="wireframe-part-label">{children}</span>
-    </Html>
-  )
 }
 
 function Model({
   unfolded,
   rotation,
   reducedMotion,
-  labels,
-}: Pick<WireframeSceneProps, 'unfolded' | 'rotation' | 'reducedMotion' | 'labels'>) {
+}: Pick<WireframeSceneProps, 'unfolded' | 'rotation' | 'reducedMotion'>) {
   const modelRef = useRef<Group>(null)
   const leftPanelRef = useRef<Group>(null)
   const rightPanelRef = useRef<Group>(null)
@@ -75,7 +53,6 @@ function Model({
           <boxGeometry args={[2.8, 2.2, 1.8]} />
           <meshBasicMaterial color="#17191d" wireframe transparent opacity={0.45} />
         </mesh>
-        <PartLabel position={[0, 1.24, 0]}>{labels.frame}</PartLabel>
       </group>
 
       <group>
@@ -83,7 +60,6 @@ function Model({
           <boxGeometry args={[1.05, 1.05, 1.05]} />
           <meshBasicMaterial color="#2447b7" wireframe />
         </mesh>
-        <PartLabel position={[0, 0, 0.58]}>{labels.core}</PartLabel>
       </group>
 
       <group ref={leftPanelRef} position={[-0.72, 0, 0.12]}>
@@ -91,7 +67,6 @@ function Model({
           <boxGeometry args={[0.8, 1.3, 0.06]} />
           <meshBasicMaterial color="#2447b7" wireframe />
         </mesh>
-        <PartLabel position={[0, 0, 0.08]}>{labels.panelA}</PartLabel>
       </group>
 
       <group ref={rightPanelRef} position={[0.72, 0, 0.12]}>
@@ -99,7 +74,6 @@ function Model({
           <boxGeometry args={[0.8, 1.3, 0.06]} />
           <meshBasicMaterial color="#2447b7" wireframe />
         </mesh>
-        <PartLabel position={[0, 0, 0.08]}>{labels.panelB}</PartLabel>
       </group>
     </group>
   )
@@ -119,7 +93,6 @@ export default function WireframeScene(props: WireframeSceneProps) {
         unfolded={props.unfolded}
         rotation={props.rotation}
         reducedMotion={props.reducedMotion}
-        labels={props.labels}
       />
       <Snowfall
         amount={props.snowAmount}

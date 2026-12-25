@@ -9,9 +9,9 @@ import { SceneBoundary } from './components/SceneBoundary'
 import { portfolioLayout } from './constants'
 import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion'
 import './App.css'
+import './ReferenceDesign.css'
 
 const WireframeScene = lazy(() => import('./components/WireframeScene'))
-const SkillsScene = lazy(() => import('./components/SkillsScene'))
 
 function StillWireframe({
   unfolded,
@@ -57,16 +57,6 @@ function SceneLoader() {
   )
 }
 
-function SkillsSceneFallback() {
-  return (
-    <div className="skills-scene-fallback" aria-hidden="true">
-      <span className="skills-scene-fallback__shape skills-scene-fallback__shape--one" />
-      <span className="skills-scene-fallback__shape skills-scene-fallback__shape--two" />
-      <span className="skills-scene-fallback__shape skills-scene-fallback__shape--three" />
-    </div>
-  )
-}
-
 function detectWebGLSupport() {
   try {
     const canvas = document.createElement('canvas')
@@ -81,11 +71,13 @@ function detectWebGLSupport() {
 
 function App() {
   const [activeSection, setActiveSection] = useState('home')
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [menuState, setMenuState] = useState<{ locationKey: string } | null>(null)
   const [projectFilter, setProjectFilter] = useState<string>('all')
   const [webGLAvailable] = useState(detectWebGLSupport)
+  const navigationRef = useRef<HTMLElement | null>(null)
   const location = useLocation()
   const navigate = useNavigate()
+  const menuOpen = menuState?.locationKey === location.key
   const reducedMotion = usePrefersReducedMotion()
   const [introVisible, setIntroVisible] = useState(
     () => location.pathname === '/' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -126,7 +118,71 @@ function App() {
     return () => observer.disconnect()
   }, [location.pathname])
 
-  const closeMenu = () => setMenuOpen(false)
+  useEffect(() => {
+    const revealElements = document.querySelectorAll<HTMLElement>('[data-scroll-reveal]')
+    const shell = document.querySelector('.site-shell')
+    if (!shell) return
+
+    if (reducedMotion || !('IntersectionObserver' in window)) {
+      revealElements.forEach((element) => element.classList.add('is-revealed'))
+      return
+    }
+
+    shell.classList.add('scroll-reveal-ready')
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return
+          entry.target.classList.add('is-revealed')
+          observer.unobserve(entry.target)
+        })
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -7% 0px' },
+    )
+
+    revealElements.forEach((element) => observer.observe(element))
+    return () => {
+      observer.disconnect()
+      shell.classList.remove('scroll-reveal-ready')
+    }
+  }, [location.pathname, reducedMotion])
+
+  useEffect(() => {
+    if (!menuOpen) return
+
+    const previousFocus = document.activeElement
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const links = navigationRef.current?.querySelectorAll<HTMLElement>('a, button')
+    links?.[0]?.focus()
+
+    const handleMenuKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenuState(null)
+        return
+      }
+
+      if (event.key !== 'Tab' || !links?.length) return
+      const first = links[0]
+      const last = links[links.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+
+    document.addEventListener('keydown', handleMenuKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      document.removeEventListener('keydown', handleMenuKeyDown)
+      if (previousFocus instanceof HTMLElement) previousFocus.focus()
+    }
+  }, [menuOpen])
+
+  const closeMenu = () => setMenuState(null)
   const finishIntro = useCallback(() => setIntroVisible(false), [])
   const showIntro = introVisible && !reducedMotion && location.pathname === '/'
   const visibleProjects = portfolioLayout.projects.items.filter(
@@ -190,9 +246,6 @@ function App() {
   return (
     <div className="site-shell">
       {showIntro && <IntroReveal onComplete={finishIntro} />}
-      <div className="sky-glow sky-glow--one" aria-hidden="true" />
-      <div className="sky-glow sky-glow--two" aria-hidden="true" />
-
       <header className="site-header" aria-hidden={showIntro}>
         <Link className="wordmark" to={isProjectRoute ? '/' : '#home'} onClick={closeMenu} aria-label={portfolioLayout.homeLabel}>
           <span className="wordmark__symbol" aria-hidden="true">N</span>
@@ -205,7 +258,8 @@ function App() {
           aria-expanded={menuOpen}
           aria-controls="primary-navigation"
           aria-label={menuOpen ? portfolioLayout.menuCloseLabel : portfolioLayout.menuOpenLabel}
-          onClick={() => setMenuOpen((isOpen) => !isOpen)}
+          aria-haspopup="dialog"
+          onClick={() => setMenuState(menuOpen ? null : { locationKey: location.key })}
         >
           <span />
           <span />
@@ -214,6 +268,9 @@ function App() {
         <nav
           className={`primary-navigation${menuOpen ? ' primary-navigation--open' : ''}`}
           id="primary-navigation"
+          ref={navigationRef}
+          role={menuOpen ? 'dialog' : undefined}
+          aria-modal={menuOpen ? true : undefined}
           aria-label={portfolioLayout.navigationLabel}
         >
           {portfolioLayout.navigation.map((item) => {
@@ -231,8 +288,9 @@ function App() {
                   navigate(`/#${item.id}`)
                 }}
                 aria-current={isActive ? 'location' : undefined}
+                data-label={item.label}
               >
-                {item.label}
+                <span className="nav-link__label" data-label={item.label}>{item.label}</span>
               </button>
             ) : (
               <a
@@ -241,8 +299,9 @@ function App() {
                 key={item.id}
                 onClick={closeMenu}
                 aria-current={isActive ? 'location' : undefined}
+                data-label={item.label}
               >
-                {item.label}
+                <span className="nav-link__label" data-label={item.label}>{item.label}</span>
               </a>
             )
           })}
@@ -265,12 +324,12 @@ function App() {
         </nav>
       </header>
 
-      <main aria-hidden={showIntro}>
+      <main aria-hidden={showIntro} className={isProjectRoute ? 'page-content page-content--project' : 'page-content'}>
         <Routes>
           <Route path="/" element={
             <>
         <section className="hero hero--notebook section-wrap" id="home" aria-labelledby="hero-title">
-          <div className="hero__copy">
+          <div className="hero__copy" data-scroll-reveal>
             <p className="eyebrow"><span className="status-dot" />{portfolioLayout.kicker}</p>
             <h1 id="hero-title">
               {portfolioLayout.heroTitle[0]}<br />
@@ -291,7 +350,7 @@ function App() {
             </div>
           </div>
 
-          <div className="hero-scene-stack">
+          <div className="hero-scene-stack" data-scroll-reveal>
             <div
               className={`hero-art hero-art--notebook${snowEnabled && !webGLAvailable ? ' hero-art--snow' : ''}`}
               role="group"
@@ -313,10 +372,17 @@ function App() {
                       snowSpeed={snowSpeed}
                       snowWind={snowWind}
                       reducedMotion={reducedMotion}
-                      labels={portfolioLayout.hero.parts}
                     />
                   </Suspense>
                 </SceneBoundary>
+              )}
+              {webGLAvailable && (
+                <div className="wireframe-part-overlay" aria-hidden="true">
+                  <span className="wireframe-part-overlay__frame">{portfolioLayout.hero.parts.frame}</span>
+                  <span className="wireframe-part-overlay__core">{portfolioLayout.hero.parts.core}</span>
+                  <span className="wireframe-part-overlay__panel-a">{portfolioLayout.hero.parts.panelA}</span>
+                  <span className="wireframe-part-overlay__panel-b">{portfolioLayout.hero.parts.panelB}</span>
+                </div>
               )}
             </div>
             <ul className="wireframe-accessible-labels" aria-label={portfolioLayout.hero.partsLabel}>
@@ -360,11 +426,11 @@ function App() {
 
         <section className="about-notebook" id="about" aria-labelledby="about-title">
           <div className="about-notebook__inner">
-            <div className="section-heading">
+            <div className="section-heading" data-scroll-reveal>
               <p className="section-eyebrow">{portfolioLayout.about.eyebrow}</p>
               <h2 id="about-title">{portfolioLayout.about.title}</h2>
             </div>
-            <div className="about-layout">
+            <div className="about-layout" data-scroll-reveal>
               <div className="about-copy about-story">
                 <p className="about-story__lead">{portfolioLayout.about.story.lead}</p>
                 <dl className="about-story__entries">
@@ -396,7 +462,7 @@ function App() {
             </div>
             <div className="what-i-do">
               {portfolioLayout.about.cards.map((card) => (
-                <article className="what-card" key={card.number}>
+                <article className="what-card" key={card.number} data-scroll-reveal>
                   <span className="what-card__number">{card.number}</span>
                   <span className="what-card__icon" aria-hidden="true">{card.icon}</span>
                   <h3>{card.title}</h3>
@@ -408,7 +474,7 @@ function App() {
         </section>
 
         <section className="content-section section-wrap skills-notebook" id="skills" aria-labelledby="skills-title">
-          <div className="section-heading section-heading--compact">
+          <div className="section-heading section-heading--compact" data-scroll-reveal>
             <p className="section-eyebrow">{portfolioLayout.skills.eyebrow}</p>
             <h2 id="skills-title">{portfolioLayout.skills.title}</h2>
             <p className="section-description">{portfolioLayout.skills.description}</p>
@@ -416,7 +482,7 @@ function App() {
           <div className="skills-layout">
             <div className="skills-groups">
               {portfolioLayout.skills.groups.map((group) => (
-                <article className="skill-group" key={group.name}>
+                <article className="skill-group" key={group.name} data-scroll-reveal>
                   <h3>{group.name}</h3>
                   <div className="skill-chips">
                     {group.items.map((skill) => (
@@ -426,27 +492,17 @@ function App() {
                 </article>
               ))}
             </div>
-            <div className="skills-scene" role="img" aria-label={portfolioLayout.skillsSceneLabel}>
-              {!webGLAvailable && <SkillsSceneFallback />}
-              {webGLAvailable && (
-                <SceneBoundary fallback={<SkillsSceneFallback />}>
-                  <Suspense fallback={<SceneLoader />}>
-                    <SkillsScene reducedMotion={reducedMotion} />
-                  </Suspense>
-                </SceneBoundary>
-              )}
-            </div>
           </div>
         </section>
 
         <section className="content-section section-wrap journey-notebook" id="journey" aria-labelledby="journey-title">
-          <div className="section-heading section-heading--compact">
+          <div className="section-heading section-heading--compact" data-scroll-reveal>
             <p className="section-eyebrow">{portfolioLayout.journey.eyebrow}</p>
             <h2 id="journey-title">{portfolioLayout.journey.title}</h2>
           </div>
           <ol className="journey-list">
             {journeyEntries.map((entry) => (
-              <li className="journey-entry" key={entry.title}>
+              <li className="journey-entry" key={entry.title} data-scroll-reveal>
                 <span className="journey-entry__marker" aria-hidden="true" />
                 <div className="journey-entry__content">
                   <div className="journey-entry__meta">
@@ -464,12 +520,12 @@ function App() {
 
         <section className="projects-notebook" id="projects" aria-labelledby="projects-title">
           <div className="projects-notebook__inner">
-            <div className="section-heading section-heading--compact">
+            <div className="section-heading section-heading--compact" data-scroll-reveal>
               <p className="section-eyebrow">{portfolioLayout.projects.eyebrow}</p>
               <h2 id="projects-title">{portfolioLayout.projects.title}</h2>
               <p className="section-description">{portfolioLayout.projects.description}</p>
             </div>
-            <div className="project-filters" aria-label={portfolioLayout.projects.eyebrow}>
+            <div className="project-filters" aria-label={portfolioLayout.projects.eyebrow} data-scroll-reveal>
               {portfolioLayout.projects.filters.map((filter) => (
                 <button
                   className={projectFilter === filter.id ? 'filter-button filter-button--active' : 'filter-button'}
@@ -485,7 +541,12 @@ function App() {
             <div className="project-grid">
               {visibleProjects.map((project) => {
                 return (
-                  <article className="project-card" key={project.id}>
+                  <article
+                    className="project-card"
+                    key={project.id}
+                    data-scroll-reveal
+                    tabIndex={0}
+                  >
                     <div className={`project-card__art project-card__art--${project.number}`} aria-hidden="true">
                       <span className="project-card__art-mark">
                         {project.id === 'mini-git' ? '{ git }' : project.id === 'online-judge' ? '</>' : 'IP'}
@@ -519,12 +580,12 @@ function App() {
         </section>
 
         <section className="problem-solving section-wrap" aria-labelledby="problem-title">
-          <div>
+          <div data-scroll-reveal>
             <p className="section-eyebrow">{portfolioLayout.problemSolving.eyebrow}</p>
             <h2 id="problem-title">{portfolioLayout.problemSolving.title}</h2>
             <p>{portfolioLayout.problemSolving.description}</p>
           </div>
-          <div className="problem-solving__metric">
+          <div className="problem-solving__metric" data-scroll-reveal>
             <strong>{portfolioLayout.problemSolving.solvedCount}</strong>
             <span>{portfolioLayout.problemSolving.solvedLabel}</span>
             {portfolioLayout.problemSolving.link && (
@@ -548,7 +609,13 @@ function App() {
       </main>
 
       <footer className="site-footer section-wrap" id="contact" aria-hidden={showIntro}>
-        <span>{portfolioLayout.footer}</span>
+        <div className="site-footer__invitation" data-scroll-reveal>
+          <p className="section-eyebrow">{portfolioLayout.contactAction}</p>
+          <a className="site-footer__email" href="mailto:nitinpandey5532@gmail.com">
+            nitinpandey5532@gmail.com <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <span className="site-footer__note">{portfolioLayout.footer}</span>
         <nav className="site-footer__socials" aria-label={portfolioLayout.socialLinksLabel}>
           {portfolioLayout.socialLinks.map((socialLink) => (
             <a href={socialLink.href} key={socialLink.label} target="_blank" rel="noopener noreferrer">
