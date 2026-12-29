@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { portfolioLayout } from '../constants'
+import { portfolioData } from '../constants'
 
 interface IntroRevealProps {
   onComplete: () => void
@@ -8,11 +8,17 @@ interface IntroRevealProps {
 export default function IntroReveal({ onComplete }: IntroRevealProps) {
   const skipButtonRef = useRef<HTMLButtonElement>(null)
   const [progress, setProgress] = useState(0)
-  const nameParts = portfolioLayout.name.split(' ')
+  const [exiting, setExiting] = useState(false)
+  const nameParts = portfolioData.name.split(' ')
+
+  const dismiss = () => {
+    setExiting(true)
+    window.setTimeout(onComplete, 320)
+  }
 
   useEffect(() => {
     const startedAt = performance.now()
-    const duration = 1180
+    const duration = 1050
     let frame = 0
     const previousFocus = document.activeElement
     const previousOverflow = document.body.style.overflow
@@ -25,13 +31,14 @@ export default function IntroReveal({ onComplete }: IntroRevealProps) {
     }
 
     frame = window.requestAnimationFrame(updateProgress)
-    const timer = window.setTimeout(onComplete, 1350)
+    const exitTimer = window.setTimeout(() => setExiting(true), 1120)
+    const doneTimer = window.setTimeout(onComplete, 1440)
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        onComplete()
+        dismiss()
         return
       }
-
       if (event.key === 'Tab') {
         event.preventDefault()
         skipButtonRef.current?.focus()
@@ -41,24 +48,26 @@ export default function IntroReveal({ onComplete }: IntroRevealProps) {
     document.addEventListener('keydown', handleKeyDown)
     return () => {
       window.cancelAnimationFrame(frame)
-      window.clearTimeout(timer)
+      window.clearTimeout(exitTimer)
+      window.clearTimeout(doneTimer)
       document.removeEventListener('keydown', handleKeyDown)
       document.body.style.overflow = previousOverflow
       if (previousFocus instanceof HTMLElement && document.contains(previousFocus)) {
         previousFocus.focus()
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [onComplete])
 
   return (
     <section
-      className="intro-reveal"
+      className={`intro-reveal${exiting ? ' is-exiting' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="intro-reveal-title"
     >
-      <h1 className="intro-reveal__accessible-title" id="intro-reveal-title">
-        {portfolioLayout.name}
+      <h1 className="sr-only" id="intro-reveal-title">
+        {portfolioData.name}
       </h1>
       <div className="intro-reveal__name" aria-hidden="true">
         {nameParts.map((part, partIndex) => (
@@ -67,7 +76,7 @@ export default function IntroReveal({ onComplete }: IntroRevealProps) {
               <span
                 className="intro-reveal__letter"
                 key={`${letter}-${letterIndex}`}
-                style={{ animationDelay: `${(partIndex * 7 + letterIndex) * 28}ms` }}
+                style={{ animationDelay: `${(partIndex * 6 + letterIndex) * 28}ms` }}
               >
                 {letter}
               </span>
@@ -76,17 +85,19 @@ export default function IntroReveal({ onComplete }: IntroRevealProps) {
         ))}
       </div>
       <div className="intro-reveal__status" aria-hidden="true">
-        <span>Portfolio / 2026</span>
+        <span>{portfolioData.introReveal.editionLabel}</span>
         <strong>{String(progress).padStart(2, '0')}%</strong>
-        <span className="intro-reveal__track"><span style={{ width: `${progress}%` }} /></span>
+        <span className="intro-reveal__track">
+          <span style={{ width: `${progress}%` }} />
+        </span>
       </div>
       <button
         className="intro-reveal__skip"
         type="button"
         ref={skipButtonRef}
-        onClick={onComplete}
+        onClick={dismiss}
       >
-        {portfolioLayout.introReveal.skipLabel}
+        {portfolioData.introReveal.skipLabel}
       </button>
     </section>
   )

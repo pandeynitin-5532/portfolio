@@ -1,36 +1,41 @@
-<<<<<<< HEAD
-# React + TypeScript + Vite
+# Nitin Pandey — Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Personal software engineering portfolio for **Nitin Pandey**, a B.Tech Computer Science and Engineering student at VIT Vellore.
 
-Currently, two official plugins are available:
+Built with React 19, TypeScript, Vite, Three.js (`@react-three/fiber`), GSAP, Lenis smooth scroll, and self-hosted open-source variable fonts (**Geist**, **Fraunces**, and **Geist Mono**).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
 
-## React Compiler
+- **Interactive 3D Robotic Arm Hero** — Toggle between **NITIN** block letters mode and a playable colorful **Blocks** pick-and-stack animation with a one-click **Restack** control and automatic non-WebGL fallback.
+- **Light / Dark Theme Toggle** — Persisted in `localStorage`, respects system preference, zero flash on initial paint, and dynamically updates lighting and surfaces.
+- **Refined Human Typography** — Clean **Geist Variable** across headings, labels, navigation, metadata, and body copy, paired with **Fraunces** italic accents and self-hosted locally via `@fontsource-variable/*`.
+- **Clean Real Portrait Photo** — Displays Nitin’s real portrait cleanly in the About section with responsive framing.
+- **Project Showcase with Real Covers & View Toggle** — Custom editorial cover images for every project, category filter pills, a **Cards / List** layout switcher, inline **How it works** flow toggles, and dedicated case study pages with Previous/Next navigation.
+- **Skills, Timeline & LeetCode** — Grouped technical toolkit, chronological education + project timeline, and LeetCode problem-solving summary.
+- **Validated Contact Form** — Client-side validation, one-click email copy button, optional `VITE_CONTACT_ENDPOINT` integration, and automatic `mailto:` fallback for zero-config static hosting.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Local Development
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
-=======
-# portfolio
->>>>>>> 61b2aa1e2291d8eb6f810374a09ebaadb462945f
+Build and preview production bundle:
+
+```bash
+npm run build
+npm run preview
+```
+
+## Optional Contact Form Backend
+
+Copy `.env.example` to `.env.local` and set `VITE_CONTACT_ENDPOINT` to any JSON endpoint (e.g., Formspree, Web3Forms, or a Vercel/Netlify serverless function accepting `{ name, email, subject, message }`). Without it, submitting the form validates the message and provides a pre-filled link to open in the visitor’s email client.
+
+## Deploying
+
+This is a static Vite SPA — deploy directly to **Vercel**, **Netlify**, **Cloudflare Pages**, or **GitHub Pages**. SPA routing configs are included in `vercel.json` and `public/_redirects`.
+
+## Ownership & Licensing
+
+All application code in this repository is written cleanly for Nitin Pandey’s portfolio, using standard open-source npm packages (MIT / ISC) and SIL Open Font License (OFL) variable fonts.

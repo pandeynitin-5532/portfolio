@@ -1,0 +1,16 @@
+{
+  "name": "Nitin Pandey — Portfolio",
+  "short_name": "Nitin Pandey",
+  "description": "Personal engineering portfolio for Nitin Pandey, B.Tech CSE student at VIT Vellore.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f3eee5",
+  "theme_color": "#11100e",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

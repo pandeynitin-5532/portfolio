@@ -3,13 +3,14 @@ export default {
   theme: {
     extend: {
       colors: {
-        night: '#070d18',
-        ice: '#e8eff8',
-        aurora: '#92e8ef',
+        paper: '#f3eee5',
+        ink: '#11100e',
+        accent: '#e54325',
       },
       fontFamily: {
-        display: ['Space Grotesk', 'sans-serif'],
-        body: ['DM Sans', 'sans-serif'],
+        sans: ['Geist Variable', 'Geist', 'system-ui', 'sans-serif'],
+        serif: ['Fraunces Variable', 'Fraunces', 'Georgia', 'serif'],
+        mono: ['Geist Mono Variable', 'Geist Mono', 'ui-monospace', 'monospace'],
       },
     },
   },

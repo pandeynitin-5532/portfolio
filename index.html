@@ -1,15 +1,55 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nitin Pandey — Software Engineering Portfolio</title>
     <meta
       name="description"
-      content="Nitin Pandey — computer science student at VIT Vellore, exploring software engineering and building thoughtful projects."
+      content="Nitin Pandey — B.Tech CSE student at VIT Vellore building full-stack web apps, developer tools, and visual CS utilities."
     />
-    <meta name="theme-color" content="#f2efe9" />
-    <title>Nitin Pandey — Engineering Notebook</title>
+    <meta name="author" content="Nitin Pandey" />
+    <meta name="theme-color" content="#f3eee5" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Nitin Pandey — Software Engineering Portfolio" />
+    <meta
+      property="og:description"
+      content="B.Tech CSE student at VIT Vellore exploring software engineering, full-stack development, and thoughtful systems."
+    />
+    <meta property="og:image" content="/images/profile.png" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Nitin Pandey — Software Engineering Portfolio" />
+    <meta
+      name="twitter:description"
+      content="B.Tech CSE student at VIT Vellore building full-stack web apps and developer tools."
+    />
+    <meta name="twitter:image" content="/images/profile.png" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <!-- Apply saved or preferred theme before first paint to avoid flicker -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('nitin-portfolio-theme');
+          var theme =
+            saved === 'dark' || saved === 'light'
+              ? saved
+              : window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.content = theme === 'dark' ? '#0f0e0d' : '#f3eee5';
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

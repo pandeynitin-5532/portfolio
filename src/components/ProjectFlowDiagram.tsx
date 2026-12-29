@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ChevronDown } from 'lucide-react'
 
 interface ProjectFlowDiagramProps {
   projectId: string
@@ -11,13 +12,13 @@ export default function ProjectFlowDiagram({
   title,
   steps,
 }: ProjectFlowDiagramProps) {
-  const [activeStep, setActiveStep] = useState<number | null>(null)
+  const [activeStep, setActiveStep] = useState<number>(0)
 
   if (steps.length === 0) return null
 
   return (
     <figure className="project-flow">
-      <figcaption>{title}</figcaption>
+      <figcaption className="project-flow__title">{title}</figcaption>
       <ol className="project-flow__steps">
         {steps.map((step, index) => {
           const isActive = activeStep === index
@@ -25,28 +26,29 @@ export default function ProjectFlowDiagram({
 
           return (
             <li
-              className={`project-flow__step${isActive ? ' project-flow__step--active' : ''}`}
+              className={`project-flow__step${isActive ? ' is-active' : ''}`}
               key={step.label}
             >
               <button
                 type="button"
+                className="project-flow__trigger"
                 aria-expanded={isActive}
                 aria-controls={detailId}
-                onClick={() => setActiveStep(isActive ? null : index)}
+                onClick={() => setActiveStep(isActive ? -1 : index)}
               >
-                <span className="project-flow__step-number">
+                <span className="project-flow__number">
                   {String(index + 1).padStart(2, '0')}
                 </span>
-                <span>{step.label}</span>
+                <span className="project-flow__label">{step.label}</span>
+                <ChevronDown
+                  size={15}
+                  className="project-flow__chevron"
+                  aria-hidden="true"
+                />
               </button>
-              <p
-                className="project-flow__detail"
-                id={detailId}
-                aria-live="polite"
-                hidden={!isActive}
-              >
-                {step.detail}
-              </p>
+              <div className="project-flow__detail" id={detailId} hidden={!isActive}>
+                <p>{step.detail}</p>
+              </div>
             </li>
           )
         })}
